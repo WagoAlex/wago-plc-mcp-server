@@ -121,7 +121,7 @@ These settings apply only to the HTTP server. The extension always uses stdio.
 | `GITOPS_MODE` | `0` | `1` returns YAML fragments instead of writes, and refuses file uploads |
 | `WAGO_GITOPS_REPO` | `wago-plc-config` | Config repository name in the `next_step` of the returned YAML. Set it for a fork or a renamed repository. |
 | `WAGO_READONLY_HOSTS` | - | PLC IPs, separated by commas, that refuse `set_parameters`, `invoke_method`, and file uploads in all modes |
-| `WAGO_ALLOW_WRITES` | - (writes allowed) | Fleet-wide switch. `true` allows writes. All other values (`false`, empty) make **all** PLCs read-only. |
+| `WAGO_ALLOW_WRITES` | - (read-only) | Fleet-wide switch. `true` allows writes. All other values (not set, `false`, empty) make **all** PLCs read-only. |
 | `WAGO_ALLOW_METHODS` | - | Exact method IDs, separated by commas, that live mode allows from the dangerous-method list |
 | `WAGO_TLS_CA` | - | WDA TLS: `false` (off), `true` (system CA), or a path |
 | `MCP_TLS_CERT` | - | Path to the TLS certificate for the MCP endpoint |

@@ -155,7 +155,7 @@ Three conditions control the result. Read-only status has priority. If the PLC i
 
 | Condition | Read | `set_parameters` | Safe `invoke_method` | Dangerous `invoke_method` | `create_file`, `upload_file` |
 |---|---|---|---|---|---|
-| **Read-only PLC** (`WAGO_ALLOW_WRITES` set but not `true`, `WAGO_READONLY_HOSTS`, or `# readonly` in the fleet file), all modes | Allowed | **Refused** | **Refused** | **Refused** | **Refused** |
+| **Read-only PLC** (`WAGO_ALLOW_WRITES` not `true`, `WAGO_READONLY_HOSTS`, or `# readonly` in the fleet file), all modes | Allowed | **Refused** | **Refused** | **Refused** | **Refused** |
 | **Live mode** (`GITOPS_MODE=0`, default) | Allowed | Allowed if writeable | Allowed | **Refused** if the ID is not in `WAGO_ALLOW_METHODS` | Allowed |
 | **GitOps mode** (`GITOPS_MODE=1`) | Allowed | Returns a YAML fragment for a pull request. No direct write. | Returns a YAML fragment | Returns a YAML fragment with `requires_human: CRITICAL`. `apply.py` does not run it until a person sets `approved_by`. | **Refused**. File uploads do not have a pull-request path yet. |
 
@@ -170,7 +170,7 @@ The server enforces these gates in code. **The agent cannot override them.**
 | Gate | Function | Configuration |
 |------|--------------|-----------|
 | **Read-only PLCs** | The listed PLCs refuse all writes, method calls, and file uploads in all modes. | `WAGO_READONLY_HOSTS=ip,ip`, or `# readonly` on the line in the fleet file |
-| **Fleet-wide write switch** | Makes all PLCs read-only. If the variable is not set, writes are possible. Any value other than `true` blocks writes, so a typo fails closed. The Claude Desktop extension sets this from its "Allow writes" checkbox, which is off by default. | `WAGO_ALLOW_WRITES=true` allows writes. `WAGO_ALLOW_WRITES=false` blocks them. |
+| **Fleet-wide write switch** | Makes all PLCs read-only. If the variable is not set, the server blocks writes. Any value other than `true` blocks writes, so a typo fails closed. The Claude Desktop extension sets this from its "Allow writes" checkbox, which is off by default. | `WAGO_ALLOW_WRITES=true` allows writes. `WAGO_ALLOW_WRITES=false` blocks them. |
 | **Dangerous-method denylist** | In live mode, the server refuses reboot, restart, factory reset, firmware, and format methods, and all `0-0-update-*` methods. | `WAGO_ALLOW_METHODS=<exact-method-id>` allows one method |
 | **Human approval for dangerous operations** | In GitOps mode, these operations become a pull request with `requires_human: CRITICAL`. `apply.py` does not run until a person sets `approved_by`. | Set `approved_by` during the review, or set `WAGO_APPROVED_BY` in CI |
 | **No file uploads in GitOps mode** | In GitOps mode, the server refuses `create_file` and `upload_file`. A file upload cannot skip the pull-request review. | `GITOPS_MODE=1` |

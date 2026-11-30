@@ -207,7 +207,7 @@ Add this to `%APPDATA%\Claude\claude_desktop_config.json`:
 }
 ```
 
-To make all PLCs read-only, add `"WAGO_ALLOW_WRITES": "false"` to `env`. See [Safety gates](how-it-works.md#safety-gates).
+All PLCs are read-only by default. To allow writes and method calls, add `"WAGO_ALLOW_WRITES": "true"` to `env`. See [Safety gates](how-it-works.md#safety-gates).
 
 ### IDE (Cursor and VS Code)
 
