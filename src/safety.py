@@ -75,13 +75,11 @@ def parse_readonly_hosts(raw: str | None) -> frozenset[str]:
 def writes_allowed() -> bool:
     """Fleet-wide write switch (WAGO_ALLOW_WRITES), checked alongside the per-PLC set.
 
-    Unset keeps today's behavior (writes allowed, per-PLC read-only still applies).
-    Any value other than "true" freezes every PLC: the .mcpb install form sets it from
-    an "Allow writes" checkbox that defaults off, so an empty or unsubstituted value
-    fails closed instead of opening writes.
+    Fails closed: only "true" (any case, surrounding spaces ignored) opens writes.
+    Unset, empty, typos and an unsubstituted .mcpb placeholder all freeze every PLC,
+    matching the README's "Safe by default" promise and the .mcpb/server.json default.
     """
-    raw = os.getenv("WAGO_ALLOW_WRITES")
-    return raw is None or raw.strip().lower() == "true"
+    return os.getenv("WAGO_ALLOW_WRITES", "").strip().lower() == "true"
 
 
 def compute_readonly_hosts() -> frozenset[str]:

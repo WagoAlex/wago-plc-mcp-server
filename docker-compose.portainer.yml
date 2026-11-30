@@ -18,6 +18,8 @@
 #   MCP_API_KEY                     bearer key for /mcp (replaces Docker secret mcp_api_key)
 #   PLC_PASSWORDS_192_168_2_85      per-PLC override for the CC100-IEC62443 unit
 #                                   (documented backward-compat env fallback in src/config.py)
+#   WAGO_ALLOW_WRITES               "true" allows writes; unset or anything else = read-only
+#   WAGO_READONLY_HOSTS             CSV of PLC IPs that always refuse writes
 #   HOST, PORT, TRANSPORT, WAGO_TIMEOUT_SECONDS, WAGO_PAGE_LIMIT,
 #   WAGO_MAX_CONCURRENT_REGISTRATIONS, LOG_LEVEL, LOG_FILE
 
@@ -32,6 +34,8 @@ services:
       - DEFAULT_PLC_PASSWORD
       - MCP_API_KEY
       - PLC_PASSWORDS_192_168_2_85
+      - WAGO_ALLOW_WRITES
+      - WAGO_READONLY_HOSTS
       # - PLC_PASSWORDS_192_168_2_17
       - HOST
       - PORT

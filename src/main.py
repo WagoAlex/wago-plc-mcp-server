@@ -87,7 +87,7 @@ for _m in _ALLOWED_METHODS:
     if is_dangerous_method(_m):
         logger.warning(f"[safety] WAGO_ALLOW_METHODS re-enables DANGEROUS method for live use: {_m}")
 if not _WRITES_ALLOWED:
-    logger.info("[safety] WAGO_ALLOW_WRITES is not 'true': ALL PLCs are read-only (writes/invokes refused)")
+    logger.info("[safety] WAGO_ALLOW_WRITES is not 'true' (unset counts as read-only): ALL PLCs are read-only (writes/invokes refused)")
 
 
 def _is_readonly(plc_ip: str) -> bool:
