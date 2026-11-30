@@ -41,6 +41,7 @@ For more examples and screen recordings, see [Example questions](https://github.
 ## Safe by default
 
 - The server only reads. It refuses all writes until you select **Allow writes and method calls**.
+- Without the `.mcpb` extension, the server allows writes only if `WAGO_ALLOW_WRITES` is `true`.
 - The server refuses reboot, factory reset, and firmware methods. An administrator can allow one exact method.
 - In GitOps mode, the server refuses file uploads. File uploads do not have a pull-request path yet.
 - An audit log records each write, each method call, and each file upload.
