@@ -368,6 +368,22 @@ Then the tool does not use the catalog. It uses exactly that bundle, and only th
 docker compose run --rm -e WUP_PATH=/firmware/WP400-Linux_update_V040901_31_r9d0900aaed.wup fwupdate
 ```
 
+## Pull request check - `apply.py` without `--execute`
+
+For a firmware ops file, `scripts/apply.py` without `--execute` sets `FW_CHECK_ONLY=true`.
+The tool does these checks:
+
+- The login and the network route to the device are correct.
+- The tool can open `FIRMWARE_SOURCE`.
+- A bundle fits the order number and the target version.
+- The device has the minimum build (`.wup` only).
+- A same-version write has `allow_reflash: true`.
+
+The tool only reads from the device. It uploads nothing and calls no WDA method.
+It does not check the image on the device. Use `DRY_RUN=true` for that check.
+The computer that runs the check needs `PLC_PASSWORD` (`DEFAULT_PLC_PASSWORD` for `apply.py`) and `FIRMWARE_SOURCE`.
+With a remote `FIRMWARE_SOURCE`, the check downloads the bundles.
+
 ## What a run looks like
 
 A dry run (`DRY_RUN=true`) selects the bundle, calls `Activate`, uploads all chunks, and lets the device check the image.

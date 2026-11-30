@@ -134,6 +134,9 @@ POLL_TIMEOUT = int(env("POLL_TIMEOUT", "900"))
 HTTP_TIMEOUT = float(env("HTTP_TIMEOUT", "45"))
 AUDIT_LOG_FILE = env("AUDIT_LOG_FILE", "/app/data/audit.log")
 DRY_RUN = env("DRY_RUN", "false").lower() in ("1", "true", "yes")
+# Reads the device and resolves the bundle, then stops. Unlike DRY_RUN it calls
+# no WDA method and uploads nothing, so a pull request check can run it.
+FW_CHECK_ONLY = env("FW_CHECK_ONLY", "false").lower() in ("1", "true", "yes")
 BOUNDARY = "wdafwupdateboundary"
 
 # Failed method runs carry a structured `domainSpecificStatusCode` (a string)
@@ -599,7 +602,23 @@ def flash_zip(c, bundle_path, revision):
     audit_record("ok", revision=revision, bundle=bundle_path.name, firmware_version=fw_version)
 
 
+def check_only():
+    with client() as c:
+        try:
+            wup_path, revision, _ = resolve_wup_path(c)
+        except (httpx.HTTPError, KeyError, ValueError) as e:
+            # A refused login has no "data" key, so it arrives here as a KeyError.
+            show(f"FATAL: cannot read {PLC_IP}. Check the network route and the login. "
+                 f"({type(e).__name__}: {e})")
+            sys.exit(1)
+    show(f"==> Check passed: {wup_path.name} ({revision}). Nothing was uploaded or changed.")
+
+
 def main():
+    if FW_CHECK_ONLY:
+        show(f"WDA firmware check -> {PLC_IP}")
+        check_only()
+        return
     show(f"WDA firmware update -> {PLC_IP}")
     if DRY_RUN:
         show("==> DRY_RUN=true: will upload the image and verify it, then stop BEFORE Start.")

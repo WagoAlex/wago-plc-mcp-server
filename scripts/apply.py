@@ -5,6 +5,7 @@ Usage:
   apply.py plcs/192.168.42.118.yaml            # diff only (dry-run)
   apply.py plcs/192.168.42.118.yaml --execute  # apply drift to PLC
   apply.py ops/abc12345.yaml --execute         # invoke method + delete file
+  apply.py ops/fw-1.yaml                       # firmware: read-only check of device and bundle
 """
 import argparse
 import asyncio
@@ -216,12 +217,6 @@ def apply_firmware(data: dict, path: Path, execute: bool) -> int:
     reflash = " [re-flash: same version]" if data.get("allow_reflash") else ""
     print(f"[{plc_ip}] firmware_update -> {target_version}{reflash}  (approved_by: {approved_by})")
 
-    if not execute:
-        # Deliberately does NOT contact the device or upload ~200 MB during a PR
-        # check. The gate is what a reviewer needs to see; the flash happens on merge.
-        print("Dry-run - pass --execute to apply.")
-        return 0
-
     fw_update = Path(os.getenv("FWUPDATE_TOOL", "") or FWUPDATE_TOOL)
     if not fw_update.is_file():
         print(f"[{plc_ip}] ERROR: {fw_update} not found", file=sys.stderr)
@@ -239,8 +234,15 @@ def apply_firmware(data: dict, path: Path, execute: bool) -> int:
         "TARGET_VERSION": target_version,
         "WAGO_APPROVED_BY": approved_by,
         "FW_ALLOW_REFLASH": "true" if data.get("allow_reflash") else "false",
+        # Always set, so a stray variable on the runner cannot change the mode.
+        "FW_CHECK_ONLY": "false" if execute else "true",
     }
     rc = subprocess.run([sys.executable, str(fw_update)], env=env).returncode
+    if not execute:
+        # Reads the device and resolves the bundle. No upload and no flash.
+        if rc == 0:
+            print("Dry-run - pass --execute to apply.")
+        return rc
     if rc != 0:
         print(f"[{plc_ip}] firmware update FAILED (exit {rc}) - ops file kept for retry", file=sys.stderr)
         return rc
